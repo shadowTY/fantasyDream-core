@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fantansyDream.core.fantasyDreamcore.mapper.MessageInfoMapper">
+    <resultMap id="MessageInfoDO" type="com.fantansyDream.core.fantasyDreamcore.DO.MessageInfoDO">
+        <id property="id" column="id"/>
+        <result property="sendingUserId" column="sending_user_id"/>
+        <result property="senderId" column="sender_id"/>
+        <result property="messageInfo" column="message_info"/>
+        <result property="sendingStatus" column="sending_status"/>
+        <result property="sendingTime" column="sending_time"/>
+        <result property="deadCount" column="dead_count"/>
+        <result property="messageGroupId" column="message_group_id"/>
+    </resultMap>
+
+    <sql id="baseColumn">
+        id, sending_user_id, sender_id, message_info, sending_status, sending_time, dead_count, message_group_id
+    </sql>
+
+    <insert id="insertBatch" parameterType="java.util.List">
+        INSERT INTO message_info (id, sending_user_id, sender_id, message_info, sending_status, sending_time, dead_count, message_group_id)
+        VALUES
+        <foreach collection="list" item="messageInfo" separator=",">
+            (
+            #{messageInfo.id}, #{messageInfo.sendingUserId},
+            #{messageInfo.senderId}, #{messageInfo.messageInfo}
+            ,#{messageInfo.sendingStatus}, now(), #{messageInfo.deadCount}, #{messageInfo.messageGroupId}
+            )
+        </foreach>
+    </insert>
+
+    <update id="batchUpdateSendingStatus">
+        update message_info
+        set sending_status = #{status}
+        where
+        id in
+        <foreach collection="list" separator="," open="(" close=")" item="messageInfo">
+            #{messageInfo.id}
+        </foreach>
+    </update>
+
+    <update id="updateSendingStatus">
+        update message_info
+        set sending_status = #{status}
+        where id = #{id}
+    </update>
+
+    <update id="updateDeadCountById">
+        update message_info
+        set dead_count = #{deadCount}
+        where id = #{id}
+    </update>
+
+    <select id="selectByMessageGroupIdAndSendingUserId" resultMap="MessageInfoDO">
+        select
+        <include refid="baseColumn"/>
+        from message_info
+        where message_group_id = #{messageGroupId} and sending_user_id = #{sendingUserId}
+    </select>
+
+</mapper>
