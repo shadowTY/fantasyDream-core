@@ -1,0 +1,2 @@
+项目核心：目前实现文件的上传与通知
+核心接口：com.fantansyDream.core.fantasyDreamcore.service.impl.FileCoreServiceImpl#uploadMultipartFile
